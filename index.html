@@ -1,0 +1,1020 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MİRBAÇ KOMBAT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-bright: #ffe27a;
+      --crimson: #b31217;
+      --crimson-bright: #ff2a2a;
+      --obsidian: #07050a;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100vw; height: 100vh; height: 100dvh;
+      overflow: hidden;
+      background: var(--obsidian);
+      color: #f5f5f5;
+      font-family: 'Inter', sans-serif;
+      touch-action: none;
+    }
+    .font-mk { font-family: 'Cinzel', serif; }
+    .gold-title {
+      background: linear-gradient(180deg, #fff6c2 0%, #d4af37 45%, #8a5e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(212, 175, 55, 0.45));
+    }
+    .crimson-shadow { text-shadow: 0 0 18px rgba(255, 42, 42, 0.85), 0 0 38px rgba(179, 18, 23, 0.65); }
+    .btn-mk {
+      background: linear-gradient(180deg, rgba(40, 18, 22, 0.94) 0%, rgba(16, 8, 10, 0.97) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 226, 122, 0.2);
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-mk:hover {
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, rgba(140, 16, 22, 0.92) 0%, rgba(55, 8, 12, 0.96) 100%);
+    }
+    .btn-mk:active, .btn-mk.pressed {
+      transform: scale(0.93);
+      border-color: #fff6c2;
+      background: linear-gradient(180deg, rgba(179, 18, 23, 0.98) 0%, rgba(75, 10, 12, 0.99) 100%);
+    }
+    .panel-mk {
+      background: rgba(12, 9, 14, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.82);
+    }
+    .fighter-slot {
+      border: 2px solid rgba(212, 175, 55, 0.28);
+      background: linear-gradient(145deg, rgba(30,22,30,0.92), rgba(10,8,12,0.96));
+      transition: all 0.12s ease;
+    }
+    .fighter-slot.p1 { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.8); }
+    .fighter-slot.p2 { border-color: #ff3b3b; box-shadow: 0 0 12px rgba(255, 59, 59, 0.8); }
+    .fighter-slot.locked { filter: grayscale(1) brightness(0.42); cursor: not-allowed; }
+    .touch-btn {
+      background: rgba(18, 12, 20, 0.58);
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      backdrop-filter: blur(4px);
+      color: #f8fafc;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      transition: transform 0.07s ease, background 0.07s ease;
+    }
+    .touch-btn.pressed, .touch-btn:active {
+      transform: scale(0.9);
+      background: rgba(212, 175, 55, 0.45);
+      border-color: #fff6c2;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.45); border-radius: 3px; }
+    @keyframes finishPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px #ff2a2a); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 36px #ffd000); }
+    }
+    .animate-finish { animation: finishPulse 0.55s infinite ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    /* Dikey Ekran Uyarısı */
+    #portraitOverlay { display: none; }
+    @media (orientation: portrait) and (max-width: 900px) {
+      body:not(.ignore-portrait) #portraitOverlay { display: flex; }
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center">
+
+  <!-- DİKEY EKRAN UYARISI -->
+  <div id="portraitOverlay" class="fixed inset-0 z-[200] bg-black/95 flex-col items-center justify-center text-center p-6">
+    <div class="text-6xl mb-4 animate-bounce">↻</div>
+    <h2 class="font-mk text-2xl font-black gold-title mb-2">EKRANI YAN ÇEVİR</h2>
+    <p class="text-sm text-gray-300 max-w-xs mb-6">
+      <b>MİRBAÇ KOMBAT</b> en iyi deneyim için <b>yatay (landscape)</b> ekranda oynanır.
+    </p>
+    <button onclick="document.body.classList.add('ignore-portrait')" class="btn-mk px-6 py-2.5 rounded-xl text-xs font-bold text-amber-200">
+      Yine de Devam Et
+    </button>
+  </div>
+
+  <!-- MENÜ ARKA PLAN CANVAS -->
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- ÜST BAR (PC/TELEFON, ALTIN, SES) -->
+  <div id="topBar" class="fixed top-2 right-3 z-50 flex items-center gap-2">
+    <button id="platToggle" onclick="togglePlatform()" class="panel-mk px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 border-amber-400/60">
+      <span id="platIcon">💻</span><span id="platLabel">PC</span>
+    </button>
+    <div class="panel-mk px-2.5 py-1 rounded-full flex items-center gap-1 text-xs font-bold text-amber-300">
+      <span>🪙</span><span id="coinText">600</span>
+    </div>
+    <button id="soundToggle" onclick="toggleSound()" class="panel-mk w-8 h-8 rounded-full flex items-center justify-center text-sm">🔊</button>
+  </div>
+
+  <!-- BİLDİRİM -->
+  <div id="toast" class="fixed top-12 left-1/2 -translate-x-1/2 z-[150] hidden panel-mk border-amber-400 px-5 py-2 rounded-full text-amber-200 font-bold text-xs shadow-2xl"></div>
+
+  <!-- 1. ANA MENÜ -->
+  <div id="screen-menu" class="relative z-10 w-full h-full flex flex-col items-center justify-center px-4 py-2 fade-in">
+    <div class="text-center mb-4">
+      <div class="text-[10px] sm:text-xs tracking-[0.45em] text-red-400 font-bold uppercase mb-1">KLASİK ARCADE EFSANESİ</div>
+      <h1 class="font-mk text-4xl sm:text-6xl md:text-7xl font-black tracking-wider gold-title leading-none">
+        MİRBAÇ KOMBAT
+      </h1>
+      <div class="h-0.5 w-48 sm:w-72 mx-auto mt-2 bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+    </div>
+
+    <div class="w-full max-w-xl grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+      <button onclick="openSelect('versus')" class="btn-mk py-3 px-3 rounded-xl font-mk text-sm sm:text-base font-bold text-amber-100 border-amber-400 col-span-2 sm:col-span-1 flex items-center justify-center gap-2">
+        <span>⚔️</span><span>DÖVÜŞ</span>
+      </button>
+      <button onclick="openSelect('tower')" class="btn-mk py-3 px-3 rounded-xl font-mk text-sm sm:text-base font-bold text-amber-100 flex items-center justify-center gap-2">
+        <span>🗼</span><span>KULELER</span>
+      </button>
+      <button onclick="openSelect('training')" class="btn-mk py-3 px-3 rounded-xl font-mk text-sm sm:text-base font-bold text-amber-100 flex items-center justify-center gap-2">
+        <span>🎯</span><span>ANTRENMAN</span>
+      </button>
+      <button onclick="showScreen('krypt')" class="btn-mk py-2.5 px-3 rounded-xl font-mk text-xs sm:text-sm font-bold text-amber-200 flex items-center justify-center gap-2">
+        <span>🎁</span><span>KRYPT</span>
+      </button>
+      <button onclick="showScreen('settings')" class="btn-mk py-2.5 px-3 rounded-xl font-mk text-xs sm:text-sm font-bold text-amber-200 flex items-center justify-center gap-2 col-span-2 sm:col-span-2">
+        <span>⚙️</span><span>AYARLAR (PC / TELEFON)</span>
+      </button>
+    </div>
+
+    <div id="menuControlsHint" class="mt-4 text-[10px] sm:text-xs text-gray-300 bg-black/55 px-4 py-1.5 rounded-full border border-white/10 text-center">
+      P1: <b class="text-amber-300">A/D</b> Yürü • <b class="text-amber-300">W</b> Zıpla • <b class="text-amber-300">S</b> Eğil • <b class="text-amber-300">J/K</b> Yumruk • <b class="text-amber-300">L/I</b> Tekme • <b class="text-amber-300">U</b> Blok • <b class="text-amber-300">Space</b> Özel • <b class="text-amber-300">F</b> Finişer
+    </div>
+  </div>
+
+  <!-- 2. SAVAŞÇI SEÇME EKRANI -->
+  <div id="screen-select" class="hidden relative z-10 w-full h-full flex flex-col px-3 py-2 max-w-7xl mx-auto">
+    <div class="flex items-center justify-between mb-2 pr-32 sm:pr-40">
+      <div class="flex items-center gap-2">
+        <button onclick="showScreen('menu')" class="btn-mk px-2.5 py-1 rounded-lg text-[11px] font-bold">← MENÜ</button>
+        <h2 id="selectHeader" class="font-mk text-base sm:text-2xl font-bold gold-title truncate">SAVAŞÇI SEÇ</h2>
+      </div>
+      <div id="vsModeWrap" class="flex gap-1.5">
+        <button id="btnModeAI" onclick="setTwoPlayer(false)" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200">VS AI</button>
+        <button id="btnMode2P" onclick="setTwoPlayer(true)" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold border border-white/20 bg-white/5 text-gray-300">2P YEREL</button>
+      </div>
+    </div>
+
+    <div class="flex-1 grid grid-cols-12 gap-2.5 min-h-0">
+      <!-- Sol Izgara -->
+      <div class="col-span-7 sm:col-span-8 panel-mk rounded-xl p-2 flex flex-col min-h-0">
+        <div class="flex justify-between text-[10px] sm:text-xs mb-1.5 px-1">
+          <span class="text-sky-400 font-bold">P1: <b id="lblP1" class="text-white">-</b></span>
+          <span class="text-red-400 font-bold">P2: <b id="lblP2" class="text-white">-</b></span>
+        </div>
+        <div id="fighterGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 overflow-y-auto scrollbar-thin pr-1 flex-1"></div>
+        <div class="mt-2 flex items-center justify-between gap-2">
+          <button onclick="pickRandom()" class="btn-mk px-3 py-1.5 rounded-lg text-[11px] font-bold text-amber-200">🎲 RASTGELE</button>
+          <button onclick="nextFromSelect()" class="btn-mk px-5 py-1.5 rounded-lg font-mk text-xs sm:text-sm font-bold text-amber-100 border-amber-400">
+            DEVAM ET →
+          </button>
+        </div>
+      </div>
+
+      <!-- Sağ Canlı Önizleme -->
+      <div class="col-span-5 sm:col-span-4 panel-mk rounded-xl p-2.5 flex flex-col items-center justify-between min-h-0">
+        <div class="text-center w-full">
+          <div id="pvTitle" class="text-[9px] tracking-[0.2em] text-amber-400 uppercase font-semibold truncate"></div>
+          <h3 id="pvName" class="font-mk text-lg sm:text-2xl font-black gold-title leading-tight"></h3>
+        </div>
+        <canvas id="previewCanvas" width="240" height="185" class="w-full flex-1 min-h-[95px] max-h-[200px] rounded-lg bg-black/45 border border-white/10 my-1"></canvas>
+        <div class="w-full space-y-1 text-[10px]">
+          <div class="grid grid-cols-3 gap-1.5 text-center bg-black/40 p-1.5 rounded-lg border border-white/10">
+            <div><span class="text-gray-400 block text-[9px]">GÜÇ</span><div class="h-1 bg-gray-800 rounded mt-0.5"><div id="stPow" class="h-full bg-red-500 rounded"></div></div></div>
+            <div><span class="text-gray-400 block text-[9px]">HIZ</span><div class="h-1 bg-gray-800 rounded mt-0.5"><div id="stSpd" class="h-full bg-sky-400 rounded"></div></div></div>
+            <div><span class="text-gray-400 block text-[9px]">SAV</span><div class="h-1 bg-gray-800 rounded mt-0.5"><div id="stDef" class="h-full bg-amber-400 rounded"></div></div></div>
+          </div>
+          <div class="flex justify-between text-[9px] sm:text-[10px] px-1 truncate">
+            <span class="text-gray-400">Özel: <b id="pvSpecial" class="text-amber-300"></b></span>
+            <span class="text-red-400 font-bold" id="pvFinisher"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ARENA SEÇME EKRANI -->
+  <div id="screen-arena" class="hidden relative z-10 w-full h-full flex flex-col px-3 py-2 max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-2 pr-32 sm:pr-40">
+      <div class="flex items-center gap-2">
+        <button onclick="showScreen('select')" class="btn-mk px-2.5 py-1 rounded-lg text-[11px] font-bold">← GERİ</button>
+        <h2 class="font-mk text-base sm:text-2xl font-bold gold-title">ARENA SEÇ</h2>
+      </div>
+      <button onclick="startMatch()" class="btn-mk px-4 py-1.5 rounded-lg font-mk text-xs sm:text-sm font-bold text-amber-100 border-amber-400">
+        ⚔️ DÖVÜŞÜ BAŞLAT
+      </button>
+    </div>
+
+    <div class="grid grid-cols-12 gap-2.5 flex-1 min-h-0">
+      <div id="arenaGrid" class="col-span-5 grid grid-cols-2 gap-1.5 overflow-y-auto scrollbar-thin pr-1"></div>
+      <div class="col-span-7 panel-mk rounded-xl p-2 flex flex-col justify-between min-h-0">
+        <canvas id="arenaPreviewCanvas" width="600" height="300" class="w-full flex-1 min-h-[140px] rounded-lg border border-amber-500/35"></canvas>
+        <div class="mt-1.5 px-1">
+          <h3 id="arName" class="font-mk text-sm sm:text-lg font-bold gold-title"></h3>
+          <p id="arDesc" class="text-[10px] sm:text-xs text-gray-300"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. DÖVÜŞ EKRANI -->
+  <div id="screen-fight" class="hidden relative z-10 w-full h-full flex flex-col bg-black">
+    <!-- Üst HUD -->
+    <div class="w-full px-3 pt-1.5 pb-1 z-20 absolute top-0 left-0 right-0 bg-gradient-to-b from-black/85 to-transparent pointer-events-none">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <!-- P1 -->
+        <div class="flex-1">
+          <div class="flex justify-between items-end mb-0.5">
+            <span id="hudP1Name" class="font-mk text-xs sm:text-base font-bold text-sky-300 tracking-wider">P1</span>
+            <div id="hudP1Rounds" class="flex gap-1"></div>
+          </div>
+          <div class="h-3 sm:h-4 bg-gray-900/90 border border-amber-500/80 rounded-sm overflow-hidden relative">
+            <div id="hudP1Trail" class="absolute inset-y-0 left-0 bg-amber-300 transition-all duration-500" style="width:100%"></div>
+            <div id="hudP1Hp" class="absolute inset-y-0 left-0 bg-gradient-to-r from-red-800 via-red-500 to-amber-400 transition-all duration-100" style="width:100%"></div>
+          </div>
+          <div class="h-1.5 mt-0.5 bg-gray-900/90 border border-sky-400/40 rounded-sm overflow-hidden">
+            <div id="hudP1En" class="h-full bg-gradient-to-r from-sky-600 to-cyan-300 transition-all duration-150" style="width:30%"></div>
+          </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="flex flex-col items-center justify-center px-2 pointer-events-auto">
+          <div id="hudTimer" class="font-mk text-xl sm:text-3xl font-black gold-title leading-none">99</div>
+          <div id="hudRound" class="text-[9px] tracking-widest text-amber-300 font-bold">RAUNT 1</div>
+          <button onclick="exitFight()" class="mt-0.5 text-[9px] px-2 py-0.5 rounded bg-black/65 border border-white/20 text-gray-300">MENÜ</button>
+        </div>
+
+        <!-- P2 -->
+        <div class="flex-1">
+          <div class="flex justify-between items-end mb-0.5">
+            <div id="hudP2Rounds" class="flex gap-1"></div>
+            <span id="hudP2Name" class="font-mk text-xs sm:text-base font-bold text-red-400 tracking-wider">P2</span>
+          </div>
+          <div class="h-3 sm:h-4 bg-gray-900/90 border border-amber-500/80 rounded-sm overflow-hidden relative">
+            <div id="hudP2Trail" class="absolute inset-y-0 right-0 bg-amber-300 transition-all duration-500" style="width:100%"></div>
+            <div id="hudP2Hp" class="absolute inset-y-0 right-0 bg-gradient-to-l from-red-800 via-red-500 to-amber-400 transition-all duration-100" style="width:100%"></div>
+          </div>
+          <div class="h-1.5 mt-0.5 bg-gray-900/90 border border-red-400/40 rounded-sm overflow-hidden">
+            <div id="hudP2En" class="h-full bg-gradient-to-l from-red-600 to-orange-300 ml-auto transition-all duration-150" style="width:30%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto flex justify-between mt-1 px-1 h-5">
+        <div id="comboP1" class="font-mk text-xs sm:text-sm font-black text-amber-300 crimson-shadow"></div>
+        <div id="comboP2" class="font-mk text-xs sm:text-sm font-black text-red-400 crimson-shadow"></div>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <div class="relative flex-1 w-full h-full overflow-hidden">
+      <canvas id="fightCanvas" class="w-full h-full block"></canvas>
+
+      <!-- Ortadaki Anons -->
+      <div id="banner" class="hidden absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-30">
+        <div id="bannerTitle" class="font-mk text-4xl sm:text-7xl font-black gold-title tracking-widest text-center drop-shadow-2xl"></div>
+        <div id="bannerSub" class="text-xs sm:text-lg font-bold text-amber-200 tracking-widest mt-1"></div>
+      </div>
+
+      <!-- TELEFON MODU: DOKUNMATİK KONTROLLER -->
+      <div id="mobileControls" class="hidden absolute inset-x-0 bottom-2 px-3 flex items-end justify-between z-25 pointer-events-none">
+        <div class="grid grid-cols-3 gap-1.5 pointer-events-auto">
+          <div></div>
+          <button data-key="w" class="touch-btn w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-base">▲</button>
+          <div></div>
+          <button data-key="a" class="touch-btn w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-base">◄</button>
+          <button data-key="s" class="touch-btn w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-base">▼</button>
+          <button data-key="d" class="touch-btn w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-base">►</button>
+        </div>
+
+        <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+          <div class="flex gap-1.5">
+            <button data-key="u" class="touch-btn w-12 h-11 rounded-xl text-[9px] border-sky-400/70 text-sky-200">🛡️<span>BLOK</span></button>
+            <button data-key=" " class="touch-btn w-12 h-11 rounded-xl text-[9px] border-orange-400/80 text-orange-300">⚡<span>ÖZEL</span></button>
+            <button data-key="f" class="touch-btn w-12 h-11 rounded-xl text-[9px] border-red-500 text-red-300">🔥<span>FİNİŞER</span></button>
+          </div>
+          <div class="flex gap-2">
+            <button data-key="j" class="touch-btn w-14 h-12 rounded-xl text-[10px] border-amber-400 text-amber-200">👊<span>YUMRUK</span></button>
+            <button data-key="l" class="touch-btn w-14 h-12 rounded-xl text-[10px] border-red-400 text-red-200">🦵<span>TEKME</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PC KISAYOL ÇUBUĞU -->
+      <div id="pcHintBar" class="hidden absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20 bg-black/65 border border-white/15 px-3 py-1 rounded-full text-[10px] text-gray-300 whitespace-nowrap pointer-events-none">
+        P1: <b class="text-amber-300">A/D/W/S</b> • <b class="text-amber-300">J/K</b> Yumruk • <b class="text-amber-300">L/I</b> Tekme • <b class="text-amber-300">U</b> Blok • <b class="text-amber-300">Space</b> Özel • <b class="text-amber-300">F</b> Finişer
+      </div>
+
+      <!-- Maç Sonu -->
+      <div id="endModal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="panel-mk rounded-2xl p-5 max-w-xs w-full text-center border-amber-400">
+          <div id="endTitle" class="font-mk text-3xl font-black gold-title mb-1">ZAFER!</div>
+          <div id="endSub" class="text-xs text-gray-300 mb-3"></div>
+          <div class="bg-black/50 rounded-xl p-2.5 mb-3 border border-amber-500/30">
+            <span class="text-[10px] text-gray-400">ÖDÜL</span>
+            <div id="endReward" class="text-xl font-black text-amber-300">+200 🪙</div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button id="btnNextTower" onclick="nextTower()" class="hidden btn-mk py-2 rounded-xl font-mk text-sm font-bold text-amber-100 border-amber-400">SONRAKİ KAT →</button>
+            <button onclick="startMatch()" class="btn-mk py-2 rounded-xl font-mk text-sm font-bold text-amber-100">TEKRAR OYNA</button>
+            <button onclick="showScreen('menu')" class="btn-mk py-1.5 rounded-xl text-xs font-bold text-gray-300">ANA MENÜ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. KRYPT -->
+  <div id="screen-krypt" class="hidden relative z-10 w-full h-full flex flex-col px-4 py-3 max-w-4xl mx-auto">
+    <div class="flex items-center gap-3 mb-2 pr-32">
+      <button onclick="showScreen('menu')" class="btn-mk px-2.5 py-1 rounded-lg text-xs font-bold">← MENÜ</button>
+      <h2 class="font-mk text-xl sm:text-2xl font-bold gold-title">KRYPT: GİZLİ SANDIKLAR</h2>
+    </div>
+    <p class="text-xs text-gray-300 mb-3">Dövüşlerden kazandığın altınlarla <b class="text-amber-300">Dark Shadow</b> ve <b class="text-amber-300">Titan Gold</b> karakterlerini aç!</p>
+
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      <div class="panel-mk rounded-xl p-3 flex flex-col items-center text-center">
+        <div class="text-4xl mb-2">🧰</div>
+        <h3 class="font-mk text-sm font-bold text-gray-200">DEMİR SANDIK</h3>
+        <button onclick="openChest(200, 'demir')" class="btn-mk w-full mt-3 py-2 rounded-lg text-xs font-bold text-amber-300">200 🪙 AÇ</button>
+      </div>
+      <div class="panel-mk rounded-xl p-3 flex flex-col items-center text-center border-purple-500/50">
+        <div class="text-4xl mb-2">🔮</div>
+        <h3 class="font-mk text-sm font-bold text-purple-300">EPİK SANDIK</h3>
+        <button onclick="openChest(450, 'epik')" class="btn-mk w-full mt-3 py-2 rounded-lg text-xs font-bold text-purple-200 border-purple-400">450 🪙 AÇ</button>
+      </div>
+      <div class="panel-mk rounded-xl p-3 flex flex-col items-center text-center border-amber-400/70">
+        <div class="text-4xl mb-2">👑</div>
+        <h3 class="font-mk text-sm font-bold gold-title">MİTİK SANDIK</h3>
+        <button onclick="openChest(800, 'mitik')" class="btn-mk w-full mt-3 py-2 rounded-lg text-xs font-bold text-amber-200 border-amber-400">800 🪙 AÇ</button>
+      </div>
+    </div>
+
+    <div id="kryptBox" class="hidden panel-mk rounded-xl p-4 text-center border-amber-400 fade-in">
+      <div id="kryptTag" class="text-[10px] font-bold tracking-widest uppercase text-amber-300"></div>
+      <div id="kryptTitle" class="font-mk text-xl font-black gold-title"></div>
+      <div id="kryptDesc" class="text-xs text-gray-300 mt-1"></div>
+    </div>
+  </div>
+
+  <!-- 6. AYARLAR -->
+  <div id="screen-settings" class="hidden relative z-10 w-full h-full flex flex-col px-4 py-3 max-w-3xl mx-auto">
+    <div class="flex items-center gap-3 mb-3 pr-32">
+      <button onclick="showScreen('menu')" class="btn-mk px-2.5 py-1 rounded-lg text-xs font-bold">← MENÜ</button>
+      <h2 class="font-mk text-xl sm:text-2xl font-bold gold-title">AYARLAR</h2>
+    </div>
+    <div class="panel-mk rounded-xl p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-bold text-sm text-amber-200">Kontrol Modu</div>
+          <div class="text-[11px] text-gray-400">PC klavyesi veya ekrandaki dokunmatik tuşlar</div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="setPlatform('pc')" id="setPC" class="px-3 py-1.5 rounded-lg text-xs font-bold border">💻 PC</button>
+          <button onclick="setPlatform('mobile')" id="setMob" class="px-3 py-1.5 rounded-lg text-xs font-bold border">📱 TELEFON</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="font-bold text-sm text-amber-200">Ses Efektleri (SFX)</div>
+        <button id="setSound" onclick="toggleSound()" class="btn-mk px-4 py-1.5 rounded-lg text-xs font-bold text-amber-300">AÇIK</button>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="font-bold text-sm text-amber-200">Yapay Zeka Zorluğu</div>
+        <div class="flex gap-1.5">
+          <button onclick="setDiff('kolay')" id="diff-kolay" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-white/20">KOLAY</button>
+          <button onclick="setDiff('orta')" id="diff-orta" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200">ORTA</button>
+          <button onclick="setDiff('zor')" id="diff-zor" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-white/20">ZOR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ==================== 16 SAVAŞÇI & 8 ARENA ====================
+const FIGHTERS = [
+  { id:'scorpion', name:'SCORPION', title:'İntikam Ruhu', special:'Hellfire Spear', finisher:'Alev İnfazı', color:'#f59e0b', sec:'#111827', glow:'#ff6b00', pow:90, spd:88, def:82, locked:false },
+  { id:'subzero', name:'SUB-ZERO', title:'Buz Ustası', special:'Ice Blast', finisher:'Buz Kristali', color:'#0284c7', sec:'#082f49', glow:'#7ce8ff', pow:86, spd:84, def:88, locked:false },
+  { id:'raiden', name:'RAIDEN', title:'Fırtına Tanrısı', special:'Lightning Bolt', finisher:'Yıldırım Sütunu', color:'#e2e8f0', sec:'#1e3a8a', glow:'#38bdf8', pow:91, spd:86, def:84, locked:false },
+  { id:'liukang', name:'LIU KANG', title:'Shaolin Şampiyonu', special:'Dragon Fire', finisher:'Ejderha Enerjisi', color:'#dc2626', sec:'#18181b', glow:'#fbbf24', pow:88, spd:94, def:80, locked:false },
+  { id:'kitana', name:'KITANA', title:'Edenia Prensesi', special:'Fan Toss', finisher:'Kasırga Yelpazesi', color:'#2563eb', sec:'#0f172a', glow:'#93c5fd', pow:82, spd:93, def:78, locked:false },
+  { id:'mileena', name:'MILEENA', title:'Sai Savaşçısı', special:'Shadow Sai', finisher:'Pembe Şimşek', color:'#db2777', sec:'#3b0764', glow:'#f472b6', pow:85, spd:92, def:76, locked:false },
+  { id:'johnny', name:'JOHNNY CAGE', title:'Aksiyon Yıldızı', special:'Forceball', finisher:'Yıldız Darbesi', color:'#10b981', sec:'#111827', glow:'#6ee7b7', pow:84, spd:90, def:80, locked:false },
+  { id:'sonya', name:'SONYA', title:'Özel Kuvvetler', special:'Energy Ring', finisher:'Enerji Patlaması', color:'#65a30d', sec:'#1f2937', glow:'#bef264', pow:83, spd:91, def:79, locked:false },
+  { id:'shaokahn', name:'SHAO KAHN', title:'İmparator', special:'Wrath Hammer', finisher:'İmparator Gazabı', color:'#7f1d1d', sec:'#1c1917', glow:'#ff2a2a', pow:96, spd:70, def:94, locked:false },
+  { id:'reptile', name:'REPTILE', title:'Zaterran Avcısı', special:'Acid Force', finisher:'Asit Patlaması', color:'#15803d', sec:'#052e16', glow:'#4ade80', pow:82, spd:91, def:78, locked:false },
+  { id:'smoke', name:'SMOKE', title:'Duman Ninjası', special:'Smoke Cloud', finisher:'Duman Kuşatması', color:'#64748b', sec:'#1e293b', glow:'#e2e8f0', pow:83, spd:94, def:78, locked:false },
+  { id:'noob', name:'NOOB SAIBOT', title:'Gölge Ruhu', special:'Shadow Clone', finisher:'Karanlık Girdap', color:'#171717', sec:'#000000', glow:'#a855f7', pow:87, spd:89, def:81, locked:false },
+  { id:'baraka', name:'BARAKA', title:'Tarkatan Lideri', special:'Blade Spark', finisher:'Çelik Fırtına', color:'#9a3412', sec:'#292524', glow:'#fb923c', pow:88, spd:84, def:84, locked:false },
+  { id:'ermac', name:'ERMAC', title:'Ruhlar Birliği', special:'Telekinesis', finisher:'Ruh Patlaması', color:'#b91c1c', sec:'#09090b', glow:'#34d399', pow:87, spd:82, def:85, locked:false },
+  { id:'darkshadow', name:'DARK SHADOW', title:'Gizli • Hiçlik Ninjası', special:'Void Slash', finisher:'Hiçlik Girdabı', color:'#3b0764', sec:'#050208', glow:'#e879f9', pow:95, spd:96, def:86, locked:true },
+  { id:'titangold', name:'TITAN GOLD', title:'Gizli • Altın Tanrı', special:'Golden Nova', finisher:'Güneş Kıyameti', color:'#d4af37', sec:'#451a03', glow:'#fef08a', pow:98, spd:88, def:95, locked:true }
+];
+
+const ARENAS = [
+  { id:'shaolin', name:'Shaolin Tapınağı', desc:'Kızıl fenerler ve antik dağ silüeti', sky:['#1f0d10','#591d1d','#c86d3b'], floor:'#2b211e', accent:'#ff9f1c', particle:'ember' },
+  { id:'nether', name:'Netherrealm', desc:'Alevli nehirler ve dumanlı gökyüzü', sky:['#0d0204','#4a060b','#a4161a'], floor:'#1b0e10', accent:'#ff2a2a', particle:'ember' },
+  { id:'ice', name:'Buz Sarayı', desc:'Donmuş kristaller ve kutup ışıkları', sky:['#021024','#052659','#5483b3'], floor:'#1c3d5a', accent:'#7ce8ff', particle:'snow' },
+  { id:'outworld', name:'Outworld Arenası', desc:'İmparatorun karanlık arenası', sky:['#1b0826','#4a145c','#8a2c52'], floor:'#24132b', accent:'#f472b6', particle:'void' },
+  { id:'dragon', name:'Ejderha Tapınağı', desc:'Altın heykeller ve dumanlı bulutlar', sky:['#1a120b','#3c2a21','#9c6644'], floor:'#2e241b', accent:'#ffd166', particle:'ember' },
+  { id:'forest', name:'Ölüm Ormanı', desc:'Sisli ağaçlar ve ay ışığı', sky:['#051109','#122e1d','#274c33'], floor:'#132419', accent:'#74c69d', particle:'void' },
+  { id:'sky', name:'Gökyüzü Tapınağı', desc:'Bulutların üzerinde kutsal arena', sky:['#0f172a','#1e3a5f','#64748b'], floor:'#334155', accent:'#fef08a', particle:'spark' },
+  { id:'lava', name:'Lav Dağı', desc:'Volkanik krater ve yükselen küller', sky:['#140000','#3d0808','#b8290f'], floor:'#211111', accent:'#ff6b00', particle:'ember' }
+];
+
+// ==================== PLATFORM (PC / TELEFON) ====================
+let platformMode = localStorage.getItem('mk_plat') || (('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 900) ? 'mobile' : 'pc');
+
+function applyPlatform() {
+  const isMob = platformMode === 'mobile';
+  document.getElementById('platIcon').textContent = isMob ? '📱' : '💻';
+  document.getElementById('platLabel').textContent = isMob ? 'TELEFON' : 'PC';
+  document.getElementById('mobileControls').classList.toggle('hidden', !isMob);
+  document.getElementById('pcHintBar').classList.toggle('hidden', isMob);
+  document.getElementById('menuControlsHint').textContent = isMob
+    ? 'Telefon Modu Aktif: Dövüşte ekrandaki dokunmatik tuşları kullan!'
+    : 'P1: A/D/W/S • J/K Yumruk • L/I Tekme • U Blok • Space Özel • F Finişer';
+  const sp = document.getElementById('setPC'), sm = document.getElementById('setMob');
+  if (sp && sm) {
+    sp.className = !isMob ? 'px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200' : 'px-3 py-1.5 rounded-lg text-xs font-bold border border-white/20 text-gray-400';
+    sm.className = isMob ? 'px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200' : 'px-3 py-1.5 rounded-lg text-xs font-bold border border-white/20 text-gray-400';
+  }
+}
+function togglePlatform() {
+  platformMode = platformMode === 'pc' ? 'mobile' : 'pc';
+  localStorage.setItem('mk_plat', platformMode);
+  applyPlatform();
+  toast(platformMode === 'mobile' ? '📱 Telefon Modu (Dokunmatik)' : '💻 PC Modu (Klavye)');
+}
+function setPlatform(m) {
+  platformMode = m; localStorage.setItem('mk_plat', m); applyPlatform();
+  toast(m === 'mobile' ? '📱 Telefon Modu Aktif' : '💻 PC Modu Aktif');
+}
+
+// ==================== WEB AUDIO API SES ====================
+let audioCtx = null, soundOn = true;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+  document.getElementById('setSound').textContent = soundOn ? 'AÇIK' : 'KAPALI';
+}
+function playSFX(type) {
+  if (!soundOn) return;
+  try {
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type === 'click') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.start(now); osc.stop(now + 0.05);
+    } else if (type === 'gong') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(110, now); osc.frequency.exponentialRampToValueAtTime(72, now + 1.0);
+      gain.gain.setValueAtTime(0.32, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      osc.start(now); osc.stop(now + 1.0);
+    } else if (type === 'hit') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(185, now); osc.frequency.exponentialRampToValueAtTime(45, now + 0.1);
+      gain.gain.setValueAtTime(0.24, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.start(now); osc.stop(now + 0.1);
+    } else if (type === 'block') {
+      osc.type = 'square'; osc.frequency.setValueAtTime(580, now); osc.frequency.exponentialRampToValueAtTime(280, now + 0.06);
+      gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.start(now); osc.stop(now + 0.06);
+    } else if (type === 'special') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(660, now + 0.16);
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.34);
+      gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.start(now); osc.stop(now + 0.34);
+    } else if (type === 'finisher') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(90, now); osc.frequency.exponentialRampToValueAtTime(500, now + 0.25);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.8);
+      gain.gain.setValueAtTime(0.32, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      osc.start(now); osc.stop(now + 0.8);
+    } else if (type === 'victory') {
+      [261, 329, 392, 523].forEach((fr, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(fr, now + i * 0.09);
+        g.gain.setValueAtTime(0.16, now + i * 0.09); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.4);
+        o.connect(g); g.connect(audioCtx.destination); o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.4);
+      });
+    }
+  } catch (e) {}
+}
+
+// ==================== DURUM & MENÜLER ====================
+let coins = parseInt(localStorage.getItem('mk_coins') || '600', 10);
+let unlocked = JSON.parse(localStorage.getItem('mk_unlocked') || '[]');
+unlocked.forEach(id => { const f = FIGHTERS.find(x => x.id === id); if (f) f.locked = false; });
+
+let gameMode = 'versus', is2P = false, difficulty = 'orta';
+let p1Pick = FIGHTERS[0], p2Pick = FIGHTERS[1], pickTurn = 1;
+let arenaPick = ARENAS[0], towerIdx = 0;
+const TOWER_LIST = ['reptile', 'smoke', 'subzero', 'raiden', 'shaokahn'];
+
+function saveData() {
+  localStorage.setItem('mk_coins', coins);
+  localStorage.setItem('mk_unlocked', JSON.stringify(FIGHTERS.filter(f => !f.locked && (f.id === 'darkshadow' || f.id === 'titangold')).map(f => f.id)));
+  document.getElementById('coinText').textContent = coins;
+}
+saveData();
+applyPlatform();
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2200);
+}
+function showScreen(name) {
+  playSFX('click');
+  ['menu','select','arena','fight','krypt','settings'].forEach(s => document.getElementById('screen-' + s).classList.add('hidden'));
+  document.getElementById('screen-' + name).classList.remove('hidden');
+  document.getElementById('topBar').classList.toggle('hidden', name === 'fight');
+  if (name === 'arena') renderArenaGrid();
+}
+function setDiff(d) {
+  difficulty = d;
+  ['kolay','orta','zor'].forEach(k => {
+    document.getElementById('diff-' + k).className = k === d
+      ? 'px-2.5 py-1 rounded-lg text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200'
+      : 'px-2.5 py-1 rounded-lg text-xs font-bold border border-white/20 text-gray-400';
+  });
+}
+function setTwoPlayer(v) {
+  is2P = v; pickTurn = 1;
+  document.getElementById('btnModeAI').className = !v ? 'px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold border border-amber-400 bg-amber-500/20 text-amber-200' : 'px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold border border-white/20 bg-white/5 text-gray-300';
+  document.getElementById('btnMode2P').className = v ? 'px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold border border-red-400 bg-red-500/20 text-red-200' : 'px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold border border-white/20 bg-white/5 text-gray-300';
+}
+
+// ==================== MENÜ ARKA PLANI ====================
+const bgC = document.getElementById('bgCanvas'), bgX = bgC.getContext('2d');
+let embers = [], lAlpha = 0;
+function resizeBg() { bgC.width = window.innerWidth; bgC.height = window.innerHeight; }
+window.addEventListener('resize', resizeBg); resizeBg();
+for (let i = 0; i < 55; i++) embers.push({ x: Math.random()*window.innerWidth, y: Math.random()*window.innerHeight, r: Math.random()*2+1, vy: Math.random()*1+0.4, a: Math.random() });
+function loopBg() {
+  const w = bgC.width, h = bgC.height;
+  const g = bgX.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#06040a'); g.addColorStop(0.6,'#18090f'); g.addColorStop(1,'#320a0d');
+  bgX.fillStyle = g; bgX.fillRect(0,0,w,h);
+  if (Math.random() < 0.005) lAlpha = 0.55;
+  if (lAlpha > 0) { bgX.fillStyle = `rgba(210,225,255,${lAlpha*0.25})`; bgX.fillRect(0,0,w,h); lAlpha -= 0.04; }
+  const cx = w/2;
+  bgX.fillStyle = 'rgba(5,3,6,0.9)';
+  bgX.beginPath(); bgX.moveTo(0,h); bgX.lineTo(0,h*0.72); bgX.lineTo(cx-190,h*0.62); bgX.lineTo(cx-120,h*0.44);
+  bgX.lineTo(cx,h*0.28); bgX.lineTo(cx+120,h*0.44); bgX.lineTo(cx+190,h*0.62); bgX.lineTo(w,h*0.72); bgX.lineTo(w,h); bgX.fill();
+  embers.forEach(e => {
+    e.y -= e.vy; if (e.y < -8) { e.y = h + 8; e.x = Math.random()*w; }
+    bgX.fillStyle = `rgba(255,${110+Math.floor(e.a*110)},20,${0.35+e.a*0.5})`;
+    bgX.beginPath(); bgX.arc(e.x,e.y,e.r,0,Math.PI*2); bgX.fill();
+  });
+  requestAnimationFrame(loopBg);
+}
+loopBg();
+
+// ==================== SAVAŞÇI ÇİZİM MOTORU ====================
+function drawFighter(ctx, f, x, y, facing, state, t, scale=1, hit=false, blk=false) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(facing * scale, scale);
+  const bob = state === 'idle' ? Math.sin(t * 5) * 3 : 0;
+  const walk = state === 'walk' ? Math.sin(t * 12) * 14 : 0;
+  const pExt = state === 'punch' ? 28 : 0;
+  const kExt = state === 'kick' ? 36 : 0;
+  const cY = (state === 'crouch' || blk) ? 16 : 0;
+
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(0,0,28,7,0,0,Math.PI*2); ctx.fill();
+  const aura = ctx.createRadialGradient(0,-65+bob,8,0,-65+bob,44);
+  aura.addColorStop(0, f.glow+'33'); aura.addColorStop(1,'transparent');
+  ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0,-65+bob,44,0,Math.PI*2); ctx.fill();
+
+  // Pelerin
+  ctx.fillStyle = hit ? '#fff' : f.sec;
+  ctx.beginPath(); ctx.moveTo(-12,-94+bob+cY); ctx.quadraticCurveTo(-36-Math.sin(t*6)*8,-44,-24-Math.sin(t*5)*8,-8); ctx.lineTo(-4,-18); ctx.fill();
+
+  // Bacaklar
+  ctx.lineWidth = 13; ctx.lineCap = 'round';
+  ctx.strokeStyle = hit ? '#fff' : f.sec;
+  ctx.beginPath(); ctx.moveTo(-7,-44+cY); ctx.lineTo(-14-walk,-5); ctx.stroke();
+  ctx.strokeStyle = hit ? '#fff' : f.color;
+  ctx.beginPath(); ctx.moveTo(7,-44+cY);
+  if (state === 'kick') ctx.lineTo(24+kExt,-58); else ctx.lineTo(13+walk,-5); ctx.stroke();
+
+  // Gövde
+  ctx.fillStyle = hit ? '#fff' : f.color;
+  ctx.beginPath(); ctx.moveTo(-19,-96+bob+cY); ctx.lineTo(21,-96+bob+cY); ctx.lineTo(13,-43+cY); ctx.lineTo(-13,-43+cY); ctx.fill();
+
+  // Göğüs ışığı
+  ctx.fillStyle = f.glow;
+  ctx.beginPath(); ctx.moveTo(-5,-84+bob+cY); ctx.lineTo(7,-84+bob+cY); ctx.lineTo(1,-66+bob+cY); ctx.fill();
+
+  // Kafa & Maske
+  ctx.fillStyle = hit ? '#fff' : f.sec;
+  ctx.beginPath(); ctx.arc(2,-112+bob+cY,14,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = f.glow; ctx.shadowColor = f.glow; ctx.shadowBlur = 10;
+  ctx.fillRect(5,-115+bob+cY,8,4); ctx.shadowBlur = 0;
+
+  // Kol
+  ctx.strokeStyle = hit ? '#fff' : f.color; ctx.lineWidth = 11;
+  ctx.beginPath(); ctx.moveTo(10,-86+bob+cY);
+  if (blk) ctx.lineTo(22,-106+bob+cY);
+  else if (state === 'punch' || state === 'special') ctx.lineTo(28+pExt,-84+bob+cY);
+  else ctx.lineTo(22,-66+bob+cY); ctx.stroke();
+
+  if (blk) {
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(18,-74+cY,42,-Math.PI/2.2,Math.PI/2.2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ==================== SEÇİM EKRANLARI ====================
+function openSelect(mode) {
+  gameMode = mode;
+  document.getElementById('vsModeWrap').classList.toggle('hidden', mode !== 'versus');
+  document.getElementById('selectHeader').textContent = mode === 'tower' ? 'KULELER' : mode === 'training' ? 'ANTRENMAN' : 'SAVAŞÇI SEÇ';
+  renderGrid(); updatePreview(p1Pick); showScreen('select');
+}
+function renderGrid() {
+  const g = document.getElementById('fighterGrid'); g.innerHTML = '';
+  FIGHTERS.forEach(f => {
+    const d = document.createElement('div');
+    let c = 'fighter-slot rounded-lg p-1.5 flex flex-col items-center justify-center text-center cursor-pointer';
+    if (f.locked) c += ' locked';
+    if (p1Pick.id === f.id) c += ' p1';
+    if (p2Pick.id === f.id && gameMode === 'versus') c += ' p2';
+    d.className = c;
+    d.innerHTML = `<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full mb-0.5 border-2 flex items-center justify-center text-xs font-black" style="background:radial-gradient(circle,${f.color},${f.sec});border-color:${f.glow}">${f.locked?'🔒':f.name[0]}</div><div class="text-[8px] sm:text-[9px] font-bold truncate w-full">${f.name}</div>`;
+    d.onclick = () => {
+      if (f.locked) { toast('Bu gizli savaşçı KRYPT sandıklarından açılır!'); return; }
+      playSFX('click');
+      if (is2P && gameMode === 'versus' && pickTurn === 2) { p2Pick = f; pickTurn = 1; }
+      else { p1Pick = f; if (is2P && gameMode === 'versus') pickTurn = 2; }
+      updatePreview(f); renderGrid();
+    };
+    g.appendChild(d);
+  });
+  document.getElementById('lblP1').textContent = p1Pick.name;
+  document.getElementById('lblP2').textContent = gameMode === 'tower' ? 'KULE' : gameMode === 'training' ? 'KUKLA' : p2Pick.name;
+}
+function pickRandom() {
+  const pool = FIGHTERS.filter(f => !f.locked);
+  p1Pick = pool[Math.floor(Math.random()*pool.length)];
+  p2Pick = pool[Math.floor(Math.random()*pool.length)];
+  updatePreview(p1Pick); renderGrid();
+}
+let pvF = p1Pick;
+function updatePreview(f) {
+  pvF = f;
+  document.getElementById('pvTitle').textContent = f.title;
+  document.getElementById('pvName').textContent = f.name;
+  document.getElementById('pvSpecial').textContent = f.special;
+  document.getElementById('pvFinisher').textContent = f.finisher;
+  document.getElementById('stPow').style.width = f.pow+'%';
+  document.getElementById('stSpd').style.width = f.spd+'%';
+  document.getElementById('stDef').style.width = f.def+'%';
+}
+const pvC = document.getElementById('previewCanvas'), pvX = pvC.getContext('2d');
+function loopPv() {
+  if (!document.getElementById('screen-select').classList.contains('hidden')) {
+    pvX.clearRect(0,0,pvC.width,pvC.height);
+    drawFighter(pvX, pvF, 120, 170, 1, 'idle', performance.now()*0.001, 1.15);
+  }
+  requestAnimationFrame(loopPv);
+}
+loopPv();
+
+function nextFromSelect() {
+  if (gameMode === 'tower') {
+    towerIdx = 0; p2Pick = FIGHTERS.find(f => f.id === TOWER_LIST[0]); arenaPick = ARENAS[0]; startMatch();
+  } else showScreen('arena');
+}
+
+function renderArenaGrid() {
+  const g = document.getElementById('arenaGrid'); g.innerHTML = '';
+  ARENAS.forEach(a => {
+    const b = document.createElement('button');
+    b.className = `p-2 rounded-lg text-left border ${arenaPick.id === a.id ? 'border-amber-400 bg-amber-500/20' : 'border-white/15 bg-black/50'}`;
+    b.innerHTML = `<div class="w-full h-8 rounded mb-1" style="background:linear-gradient(135deg,${a.sky[0]},${a.sky[1]},${a.sky[2]})"></div><div class="font-mk text-[10px] font-bold text-amber-100 truncate">${a.name}</div>`;
+    b.onclick = () => { playSFX('click'); arenaPick = a; renderArenaGrid(); };
+    g.appendChild(b);
+  });
+  document.getElementById('arName').textContent = arenaPick.name;
+  document.getElementById('arDesc').textContent = arenaPick.desc;
+  drawArena(document.getElementById('arenaPreviewCanvas').getContext('2d'), 600, 300, arenaPick, performance.now()*0.001);
+}
+
+function drawArena(ctx, w, h, a, t) {
+  const g = ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,a.sky[0]); g.addColorStop(0.55,a.sky[1]); g.addColorStop(1,a.sky[2]);
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  for (let i=0;i<6;i++) ctx.fillRect(i*(w/5)+25, h*0.26, 26, h*0.58);
+  const fY = h - Math.max(54, h*0.16);
+  ctx.fillStyle = a.floor; ctx.fillRect(0,fY,w,h-fY);
+  ctx.fillStyle = a.accent; ctx.globalAlpha = 0.55; ctx.fillRect(0,fY,w,3); ctx.globalAlpha = 1;
+  for (let i=0;i<16;i++) {
+    const px = (i*97 + t*16)%w, py = ((i*53 + (a.particle==='snow'?t*36:-t*30))%fY + fY)%fY;
+    ctx.fillStyle = a.accent; ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.arc(px,py,2.2,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ==================== DÖVÜŞ MOTORU ====================
+const fC = document.getElementById('fightCanvas'), fX = fC.getContext('2d');
+const keys = {}; let loopId = null, gs = null;
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if ([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
+  keys[k] = true;
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+document.querySelectorAll('#mobileControls [data-key]').forEach(btn => {
+  const k = btn.getAttribute('data-key');
+  const dn = e => { e.preventDefault(); keys[k] = true; btn.classList.add('pressed'); };
+  const up = e => { e.preventDefault(); keys[k] = false; btn.classList.remove('pressed'); };
+  btn.addEventListener('pointerdown', dn); btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
+});
+
+function resizeFC() { fC.width = fC.parentElement.clientWidth || window.innerWidth; fC.height = fC.parentElement.clientHeight || window.innerHeight; }
+window.addEventListener('resize', resizeFC);
+
+function mkF(data, x, facing) {
+  return { data, x, y:0, vx:0, vy:0, facing, hp:100, en:30, state:'idle', timer:0, flash:0, combo:0, cTimer:0, wins:0, hitDone:false };
+}
+
+function startMatch() {
+  showScreen('fight'); applyPlatform();
+  document.getElementById('endModal').classList.add('hidden');
+  document.getElementById('btnNextTower').classList.add('hidden');
+  resizeFC();
+  const p2D = gameMode === 'training' ? { ...FIGHTERS[8], name:'KUKLA' } : p2Pick;
+  gs = {
+    round:1, timer:99, tAcc:0, phase:'intro', pTimer:1.4, winner:null, shake:0, stop:0,
+    p1: mkF(p1Pick, fC.width*0.28, 1), p2: mkF(p2D, fC.width*0.72, -1),
+    proj:[], parts:[], floats:[], fin:null
+  };
+  document.getElementById('hudP1Name').textContent = gs.p1.data.name;
+  document.getElementById('hudP2Name').textContent = gs.p2.data.name;
+  updRounds(); showBanner('RAUNT 1','HAZIR OL!',1100); playSFX('gong');
+  if (loopId) cancelAnimationFrame(loopId);
+  lastT = performance.now(); loopId = requestAnimationFrame(fightLoop);
+}
+
+function showBanner(t, s='', ms=1000, fin=false) {
+  const b = document.getElementById('banner'), bt = document.getElementById('bannerTitle');
+  bt.textContent = t; document.getElementById('bannerSub').textContent = s;
+  bt.className = `font-mk text-4xl sm:text-7xl font-black tracking-widest text-center drop-shadow-2xl ${fin?'text-red-500 animate-finish':'gold-title'}`;
+  b.classList.remove('hidden'); clearTimeout(window._bt);
+  if (ms>0) window._bt = setTimeout(() => b.classList.add('hidden'), ms);
+}
+function updRounds() {
+  document.getElementById('hudP1Rounds').innerHTML = [0,1].map(i=>`<span class="w-2.5 h-2.5 rounded-full border border-amber-400 ${gs.p1.wins>i?'bg-amber-400':'bg-black/50'}"></span>`).join('');
+  document.getElementById('hudP2Rounds').innerHTML = [0,1].map(i=>`<span class="w-2.5 h-2.5 rounded-full border border-red-400 ${gs.p2.wins>i?'bg-red-500':'bg-black/50'}"></span>`).join('');
+}
+function spawnP(x,y,col,n=10) {
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*200+60;gs.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:0.35+Math.random()*0.25,col,r:Math.random()*3+2});}
+}
+function spawnF(x,y,txt,col) { gs.floats.push({x,y,txt,col,life:0.75}); }
+
+function hitCheck(att, def, dmg, spc=false) {
+  if (def.hp <= 0) return;
+  const blk = def.state === 'block' && !spc;
+  const final = blk ? Math.max(1, Math.floor(dmg*0.2)) : dmg;
+  const fY = fC.height - Math.max(54, fC.height*0.16);
+  def.hp = Math.max(0, def.hp - final); def.flash = blk ? 0 : 0.14;
+  att.en = Math.min(100, att.en + (spc?0:12)); def.en = Math.min(100, def.en + 7);
+  if (!blk) {
+    att.combo++; att.cTimer = 1.5; gs.shake = spc?14:6; gs.stop = spc?0.07:0.03;
+    playSFX(spc?'special':'hit'); spawnP(def.x, fY-65-def.y, att.data.glow, spc?20:10);
+    spawnF(def.x, fY-115-def.y, `-${final}`, '#ffe27a');
+    if (!spc) def.x += att.facing * 16;
+  } else {
+    playSFX('block'); spawnP(def.x, fY-65-def.y, '#38bdf8', 6);
+    spawnF(def.x, fY-105-def.y, 'BLOK', '#38bdf8');
+  }
+}
+
+function fireSpecial(f) {
+  if (f.en < 30 || f.timer > 0) return;
+  f.en -= 30; f.state = 'special'; f.timer = 0.34; playSFX('special');
+  gs.proj.push({ owner:f, x:f.x+f.facing*36, y:f.y+66, vx:f.facing*540, col:f.data.glow, dmg:16, r:14 });
+}
+
+function runFinisher(win, lose) {
+  playSFX('finisher'); gs.shake = 24;
+  gs.fin = { col: win.data.glow, x: lose.x, t: 1.6 };
+  showBanner('FİNİŞER!', win.data.finisher.toUpperCase(), 1800, true);
+  spawnP(lose.x, fC.height-110, win.data.glow, 38);
+  setTimeout(() => endMatch(win === gs.p1 ? 'p1' : 'p2'), 1550);
+}
+
+function endMatch(who) {
+  gs.phase = 'over'; playSFX('victory');
+  const win = who === 'p1';
+  const rew = gameMode === 'training' ? 20 : win ? (gameMode === 'tower' ? 350 : 200) : 50;
+  coins += rew; saveData();
+  document.getElementById('endTitle').textContent = win ? 'ZAFER!' : 'YENİLGİ';
+  document.getElementById('endSub').textContent = win ? `${gs.p1.data.name} kazandı!` : `${gs.p2.data.name} kazandı.`;
+  document.getElementById('endReward').textContent = `+${rew} 🪙`;
+  document.getElementById('btnNextTower').classList.toggle('hidden', !(gameMode==='tower' && win && towerIdx<TOWER_LIST.length-1));
+  document.getElementById('endModal').classList.remove('hidden');
+}
+function nextTower() {
+  towerIdx++; p2Pick = FIGHTERS.find(f => f.id === TOWER_LIST[towerIdx]); arenaPick = ARENAS[(towerIdx+1)%ARENAS.length]; startMatch();
+}
+function exitFight() { if (loopId) cancelAnimationFrame(loopId); showScreen('menu'); }
+
+let lastT = 0;
+function fightLoop(now) {
+  const rawDt = Math.min(0.05, (now - lastT)*0.001); lastT = now;
+  const dt = gs.stop > 0 ? 0 : rawDt; if (gs.stop > 0) gs.stop -= rawDt;
+  const w = fC.width, h = fC.height, fY = h - Math.max(54, h*0.16);
+  const fS = Math.min(1.05, Math.max(0.75, h/460)), t = now*0.001;
+  const { p1, p2 } = gs;
+
+  if (gs.phase === 'intro') {
+    gs.pTimer -= rawDt;
+    if (gs.pTimer <= 0) { gs.phase = 'fighting'; showBanner('DÖVÜŞ!','',700); }
+  } else if (gs.phase === 'fighting') {
+    gs.tAcc += rawDt;
+    if (gs.tAcc >= 1 && gameMode !== 'training') {
+      gs.tAcc = 0; gs.timer = Math.max(0, gs.timer - 1);
+      if (gs.timer === 0) {
+        const rw = p1.hp >= p2.hp ? p1 : p2; rw.wins++; updRounds();
+        if (rw.wins >= 2) endMatch(rw===p1?'p1':'p2'); else nextRound();
+      }
+    }
+    p1.facing = p1.x <= p2.x ? 1 : -1; p2.facing = p2.x < p1.x ? 1 : -1;
+
+    if (p1.timer <= 0) {
+      p1.vx = 0;
+      if (keys['u'] || keys['shift']) p1.state = 'block';
+      else if (keys['s']) p1.state = 'crouch';
+      else if (keys['a']) { p1.vx = -290; p1.state = 'walk'; }
+      else if (keys['d']) { p1.vx = 290; p1.state = 'walk'; }
+      else p1.state = 'idle';
+      if (keys['w'] && p1.y === 0) p1.vy = 520;
+      if (keys['j'] || keys['k']) { p1.state = 'punch'; p1.timer = 0.22; p1.hitDone = false; }
+      else if (keys['l'] || keys['i']) { p1.state = 'kick'; p1.timer = 0.28; p1.hitDone = false; }
+      else if (keys[' ']) fireSpecial(p1);
+    }
+
+    if (is2P && gameMode === 'versus') {
+      if (p2.timer <= 0) {
+        p2.vx = 0;
+        if (keys['arrowdown']) p2.state = 'block';
+        else if (keys['arrowleft']) { p2.vx = -290; p2.state = 'walk'; }
+        else if (keys['arrowright']) { p2.vx = 290; p2.state = 'walk'; }
+        else p2.state = 'idle';
+        if (keys['arrowup'] && p2.y === 0) p2.vy = 520;
+        if (keys['1']) { p2.state = 'punch'; p2.timer = 0.22; p2.hitDone = false; }
+        else if (keys['2']) { p2.state = 'kick'; p2.timer = 0.28; p2.hitDone = false; }
+        else if (keys['3']) fireSpecial(p2);
+      }
+    } else if (gameMode === 'training') { p2.state = 'idle'; if (p2.hp < 35) p2.hp = 100; }
+    else {
+      const dist = Math.abs(p2.x - p1.x), agg = difficulty==='zor'?0.9:difficulty==='orta'?0.55:0.3;
+      if (p2.timer <= 0) {
+        if (dist > 105) { p2.vx = p2.facing*220; p2.state = 'walk'; if (p2.en>=30 && Math.random()<agg*0.03) fireSpecial(p2); }
+        else {
+          p2.vx = 0;
+          if (Math.random() < agg*0.08) { p2.state = Math.random()<0.45?'kick':'punch'; p2.timer = 0.26; p2.hitDone = false; }
+          else if (Math.random() < agg*0.05) { p2.state = 'block'; p2.timer = 0.3; }
+          else p2.state = 'idle';
+        }
+      }
+    }
+
+    [p1, p2].forEach(f => {
+      const opp = f === p1 ? p2 : p1;
+      if (f.timer > 0) {
+        f.timer -= dt;
+        if ((f.state==='punch'||f.state==='kick') && !f.hitDone && Math.abs(f.x-opp.x)<95 && Math.abs(f.y-opp.y)<75) {
+          f.hitDone = true; hitCheck(f, opp, f.state==='punch'?8:12);
+        }
+        if (f.timer <= 0) f.state = 'idle';
+      }
+      if (f.flash > 0) f.flash -= dt;
+      if (f.cTimer > 0) { f.cTimer -= dt; if (f.cTimer <= 0) f.combo = 0; }
+      f.x = Math.max(40, Math.min(w-40, f.x + f.vx*dt));
+      f.y += f.vy*dt; if (f.y>0) f.vy -= 1400*dt; if (f.y<=0) { f.y=0; f.vy=0; }
+    });
+
+    for (let i=gs.proj.length-1;i>=0;i--) {
+      const pr = gs.proj[i]; pr.x += pr.vx*dt;
+      const tg = pr.owner===p1?p2:p1;
+      if (Math.abs(pr.x-tg.x)<40 && Math.abs(pr.y-(tg.y+65))<65) { hitCheck(pr.owner,tg,pr.dmg,true); gs.proj.splice(i,1); }
+      else if (pr.x<-50||pr.x>w+50) gs.proj.splice(i,1);
+    }
+
+    if (p2.hp <= 0 || p1.hp <= 0) {
+      const rw = p2.hp <= 0 ? p1 : p2; rw.wins++; updRounds();
+      if (rw.wins >= 2 && gameMode !== 'training') {
+        gs.phase = 'finish'; gs.pTimer = 4.0; gs.winner = rw;
+        showBanner('FİNİŞER!', 'F veya FİNİŞER TUŞUNA BAS!', 4000, true);
+      } else nextRound();
+    }
+  } else if (gs.phase === 'finish') {
+    gs.pTimer -= rawDt;
+    const loser = gs.winner === p1 ? p2 : p1;
+    if ((keys['f'] || keys[' ']) && !gs.fin) runFinisher(gs.winner, loser);
+    else if (gs.pTimer <= 0 && !gs.fin) endMatch(gs.winner===p1?'p1':'p2');
+  }
+
+  document.getElementById('hudP1Hp').style.width = p1.hp+'%';
+  document.getElementById('hudP2Hp').style.width = p2.hp+'%';
+  document.getElementById('hudP1Trail').style.width = p1.hp+'%';
+  document.getElementById('hudP2Trail').style.width = p2.hp+'%';
+  document.getElementById('hudP1En').style.width = p1.en+'%';
+  document.getElementById('hudP2En').style.width = p2.en+'%';
+  document.getElementById('hudTimer').textContent = gameMode==='training'?'∞':gs.timer;
+  document.getElementById('hudRound').textContent = gameMode==='tower'?`KULE ${towerIdx+1}/${TOWER_LIST.length}`:`RAUNT ${gs.round}`;
+  document.getElementById('comboP1').textContent = p1.combo>1?`${p1.combo} HIT KOMBO!`:'';
+  document.getElementById('comboP2').textContent = p2.combo>1?`${p2.combo} HIT KOMBO!`:'';
+
+  fX.save();
+  if (gs.shake>0) { fX.translate((Math.random()-0.5)*gs.shake,(Math.random()-0.5)*gs.shake); gs.shake=Math.max(0,gs.shake-rawDt*35); }
+  drawArena(fX,w,h,arenaPick,t);
+  drawFighter(fX,p1.data,p1.x,fY-p1.y,p1.facing,p1.state,t,fS,p1.flash>0,p1.state==='block');
+  drawFighter(fX,p2.data,p2.x,fY-p2.y,p2.facing,p2.state,t,fS,p2.flash>0,p2.state==='block');
+  gs.proj.forEach(pr=>{ fX.fillStyle=pr.col; fX.shadowColor=pr.col; fX.shadowBlur=18; fX.beginPath(); fX.arc(pr.x,fY-pr.y,pr.r,0,Math.PI*2); fX.fill(); fX.shadowBlur=0; });
+  if (gs.fin) {
+    gs.fin.t -= rawDt;
+    fX.fillStyle = gs.fin.col+'55'; fX.fillRect(gs.fin.x-80,0,160,h);
+    fX.strokeStyle = gs.fin.col; fX.lineWidth = 7;
+    fX.beginPath(); fX.arc(gs.fin.x,fY-68,(1.8-gs.fin.t)*120,0,Math.PI*2); fX.stroke();
+  }
+  for (let i=gs.parts.length-1;i>=0;i--) {
+    const pt=gs.parts[i]; pt.x+=pt.vx*rawDt; pt.y+=pt.vy*rawDt; pt.vy+=360*rawDt; pt.life-=rawDt;
+    fX.fillStyle=pt.col; fX.globalAlpha=Math.max(0,pt.life); fX.beginPath(); fX.arc(pt.x,pt.y,pt.r,0,Math.PI*2); fX.fill();
+    if(pt.life<=0) gs.parts.splice(i,1);
+  }
+  fX.globalAlpha=1; fX.font='900 20px Cinzel'; fX.textAlign='center';
+  for (let i=gs.floats.length-1;i>=0;i--) {
+    const fl=gs.floats[i]; fl.y-=48*rawDt; fl.life-=rawDt;
+    fX.fillStyle=fl.col; fX.globalAlpha=Math.max(0,fl.life); fX.fillText(fl.txt,fl.x,fl.y);
+    if(fl.life<=0) gs.floats.splice(i,1);
+  }
+  fX.globalAlpha=1; fX.restore();
+  loopId = requestAnimationFrame(fightLoop);
+}
+
+function nextRound() {
+  const w=fC.width; gs.round++; gs.timer=99;
+  gs.p1.hp=100; gs.p1.x=w*0.28; gs.p1.state='idle';
+  gs.p2.hp=100; gs.p2.x=w*0.72; gs.p2.state='idle';
+  gs.phase='intro'; gs.pTimer=1.3; showBanner(`RAUNT ${gs.round}`,'HAZIR OL!',1100); playSFX('gong');
+}
+
+// ==================== KRYPT ====================
+function openChest(cost, tier) {
+  if (coins < cost) { toast('Yetersiz altın!'); return; }
+  coins -= cost; saveData(); playSFX('special');
+  const locked = FIGHTERS.filter(f => f.locked);
+  const chance = tier==='mitik'?1:tier==='epik'?0.55:0.25;
+  const box = document.getElementById('kryptBox');
+  if (locked.length>0 && Math.random()<chance) {
+    const u = locked[Math.floor(Math.random()*locked.length)];
+    u.locked = false; saveData(); playSFX('victory');
+    document.getElementById('kryptTag').textContent = 'MİTİK ÖDÜL • GİZLİ SAVAŞÇI';
+    document.getElementById('kryptTitle').textContent = u.name + ' AÇILDI!';
+    document.getElementById('kryptDesc').textContent = `${u.title} artık savaşçı seçiminde oynanabilir.`;
+  } else {
+    const bonus = tier==='demir'?120:tier==='epik'?280:550;
+    coins += bonus; saveData();
+    document.getElementById('kryptTag').textContent = tier.toUpperCase() + ' ÖDÜL';
+    document.getElementById('kryptTitle').textContent = `+${bonus} ALTIN`;
+    document.getElementById('kryptDesc').textContent = 'Daha fazla sandık açmak için altın kazandın!';
+  }
+  box.classList.remove('hidden');
+}
+</script>
+</body>
+</html>
+```
